@@ -106,16 +106,16 @@
     {
       "id": "typescript-transpile-node-modules",
       "title": "TypeScript transpilation for node_modules workflow",
-      "status": "in_progress",
+      "status": "done",
       "acceptance": [
         "Configuration for transpile packages",
         "Backend manages transpilation settings",
-        "Frontend configuration UI"
+        "Frontend configuration UI - DONE"
       ],
       "implementation": [
         "Backend: TsTranspileService (list, get, create, update, delete configs) - DONE",
         "Backend: API routes /api/transpile-configs CRUD - DONE",
-        "Frontend: types and configuration UI component - IN PROGRESS"
+        "Frontend: types and configuration UI component - DONE"
       ],
       "tests": [
         "Backend: test transpile config API endpoints - PENDING",

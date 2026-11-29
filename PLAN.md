@@ -57,14 +57,14 @@ Tests: `backend/tests/test_api.py`, `backend/tests/test_services.py`, `backend/t
 
 ### typescript-transpile-node-modules — TypeScript transpilation for node_modules workflow
 
-Status: in_progress
+Status: done
 
 Acceptance:
 - Configuration for transpile packages
 - Backend manages transpilation settings
-- Frontend configuration UI
+- Frontend configuration UI - DONE
 
-Implementation: `Backend: TsTranspileService (list, get, create, update, delete configs) - DONE`, `Backend: API routes /api/transpile-configs CRUD - DONE`, `Frontend: types and configuration UI component - IN PROGRESS`
+Implementation: `Backend: TsTranspileService (list, get, create, update, delete configs) - DONE`, `Backend: API routes /api/transpile-configs CRUD - DONE`, `Frontend: types and configuration UI component - DONE`
 
 Tests: `Backend: test transpile config API endpoints - PENDING`, `Frontend: test transpile config component - PENDING`
 

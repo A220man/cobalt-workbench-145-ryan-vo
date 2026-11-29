@@ -2,16 +2,20 @@ import { LayoutDashboard, Database, Trash2, AlertTriangle } from 'lucide-react';
 import { useImportCache, useImportCacheStats } from '../hooks/useImportCache';
 import { useImportMaps } from '../hooks/useImportMaps';
 import { usePackageDirs } from '../hooks/usePackageDirs';
+import { useTranspileConfigs } from '../hooks/useTranspileConfigs';
 import { CacheEntryTable } from './CacheEntryTable';
 import { ImportMapsPanel } from './ImportMapsPanel';
 import { PackageDirsPanel } from './PackageDirsPanel';
 import { StatCard } from './StatCard';
+import { TranspileConfigsPanel } from './TranspileConfigsPanel';
+
 export function Dashboard() {
   const { entries, loading: entriesLoading, error: entriesError, refetch: refetchEntries, invalidateEntry, invalidateAll } =
     useImportCache();
   const { stats, error: statsError, refetch: refetchStats } = useImportCacheStats();
   const { maps, loading: mapsLoading, refetch: refetchMaps, createMap, updateMap, deleteMap } = useImportMaps();
   const { dirs, loading: dirsLoading, refetch: refetchDirs, createDir, updateDir, deleteDir, resolveDir } = usePackageDirs();
+  const { configs: transpileConfigs, loading: transpileLoading, error: transpileError, reloadConfigs } = useTranspileConfigs();
 
   const handleInvalidateAll = async () => {
     await invalidateAll();
@@ -47,6 +51,21 @@ export function Dashboard() {
   const handleDeleteDir = async (id: number) => {
     await deleteDir(id);
     refetchDirs();
+  };
+
+  const handleCreateTranspileConfig = async (pattern: string, enabled?: boolean, config_data?: Record<string, any>) => {
+    await createConfig({ pattern, enabled, config_data });
+    reloadConfigs();
+  };
+
+  const handleUpdateTranspileConfig = async (id: number, pattern?: string, enabled?: boolean, config_data?: Record<string, any>) => {
+    await updateConfig(id, { pattern, enabled, config_data });
+    reloadConfigs();
+  };
+
+  const handleDeleteTranspileConfig = async (id: number) => {
+    await deleteConfig(id);
+    reloadConfigs();
   };
 
   const handleResolveDir = async (specifier: string) => {
@@ -155,6 +174,16 @@ export function Dashboard() {
               onUpdate={handleUpdateDir}
               onDelete={handleDeleteDir}
               onResolve={handleResolveDir}
+            />
+          </div>
+
+          <div>
+            <TranspileConfigsPanel
+              configs={transpileConfigs}
+              loading={transpileLoading}
+              onCreate={handleCreateTranspileConfig}
+              onUpdate={handleUpdateTranspileConfig}
+              onDelete={handleDeleteTranspileConfig}
             />
           </div>
         </div>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.7.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
@@ -66,4 +70,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Backend: FastAPI 0.115, SQLAlchemy 2.0, Pydantic 2.9
 - Frontend: React 18, TypeScript 5.6, Vite 5, Vitest 2.1
 - Database: SQLite with automatic schema creation
-- Container: Non-root users, health checks
+- Container: Non-root users, health checks## [1.7.1] - 2026-11-29
+
+### Added
+- TypeScript transpile configuration UI integration
+- Backend: `TsTranspileService` with list, get, create, update, delete configs
+- Backend: API routes `/api/transpile-configs` CRUD endpoints
+- Frontend: `TsTranspileConfig` types, API client, hook, and `TranspileConfigsPanel` component
+- Frontend: Dashboard integration showing transpile configs panel with create/edit/delete operations
+- Frontend: `useTranspileConfigs` hook for managing transpile configuration state
+
+### Changed
+- Updated `Dashboard.tsx` to include `TranspileConfigsPanel` in the UI grid
+- Updated `feature-plan.json` to mark `typescript-transpile-node-modules` as complete
+
+### Technical Details
+- Backend: FastAPI with SQLAlchemy 2.0, Pydantic 2.9 models and routers
+- Frontend: React 18, TypeScript 5.6, Vite 5, Vitest 2.1
+- New API endpoints: `GET /api/transpile-configs`, `GET /api/transpile-configs/{id}`, `POST /api/transpile-configs`, `PATCH /api/transpile-configs/{id}`, `DELETE /api/transpile-configs/{id}`
