@@ -3,11 +3,13 @@ import { useImportCache, useImportCacheStats } from '../hooks/useImportCache';
 import { useImportMaps } from '../hooks/useImportMaps';
 import { usePackageDirs } from '../hooks/usePackageDirs';
 import { useTranspileConfigs } from '../hooks/useTranspileConfigs';
+import { useLogs } from '../hooks/useLogs';
 import { CacheEntryTable } from './CacheEntryTable';
 import { ImportMapsPanel } from './ImportMapsPanel';
 import { PackageDirsPanel } from './PackageDirsPanel';
 import { StatCard } from './StatCard';
 import { TranspileConfigsPanel } from './TranspileConfigsPanel';
+import { LogViewer } from './LogViewer';
 
 export function Dashboard() {
   const { entries, loading: entriesLoading, error: entriesError, refetch: refetchEntries, invalidateEntry, invalidateAll } =
@@ -16,6 +18,7 @@ export function Dashboard() {
   const { maps, loading: mapsLoading, refetch: refetchMaps, createMap, updateMap, deleteMap } = useImportMaps();
   const { dirs, loading: dirsLoading, refetch: refetchDirs, createDir, updateDir, deleteDir, resolveDir } = usePackageDirs();
   const { configs: transpileConfigs, loading: transpileLoading, error: transpileError, reloadConfigs } = useTranspileConfigs();
+  const { logs, levelCounts } = useLogs();
 
   const handleInvalidateAll = async () => {
     await invalidateAll();
@@ -186,6 +189,10 @@ export function Dashboard() {
               onDelete={handleDeleteTranspileConfig}
             />
           </div>
+        </div>
+
+        <div className="mt-8 p-4 bg-gray-800 rounded-lg">
+          <LogViewer logs={logs} levelCounts={levelCounts} />
         </div>
       </main>
     </div>
