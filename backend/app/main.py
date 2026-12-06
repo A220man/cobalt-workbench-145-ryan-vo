@@ -1,24 +1,36 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
-
-# Configure structured logging
+import asyncio
 import logging
-from app.core.logger import logger, setup_logger, set_request_id
 
-# Set up logging
+from app.core.logger import logger, setup_logger
+
+# Set up structured logging
 setup_logger(name="cobalt-workbench", level=logging.INFO, output="stderr", format_json=True)
 
-# Log startup
-logger.info("Cobalt Workbench API starting up with structured logging")
+# Global state for WebSocket log subscribers
+_log_subscribers: set = set()
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Log application startup
     logger.info("Cobalt Workbench starting up")
+    
+    # Start the log push loop
+    push_task = asyncio.create_task(_push_logs_loop())
+    
     yield
+    
     # Log application shutdown
     logger.info("Cobalt Workbench shutting down")
+    
+    push_task.cancel()
+    try:
+        await push_task
+    except asyncio.CancelledError:
+        pass
 
 
 def create_app() -> FastAPI:
@@ -41,7 +53,43 @@ def create_app() -> FastAPI:
     def health_check():
         return {"status": "ok", "service": "cobalt-workbench"}
 
+    @app.websocket("/ws/logs")
+    async def websocket_logs(websocket: WebSocket):
+        await websocket.accept()
+        _log_subscribers.add(websocket)
+        try:
+            while True:
+                await websocket.receive_text()
+        except Exception:
+            pass
+        finally:
+            _log_subscribers.discard(websocket)
+
     return app
+
+
+async def _push_logs_loop():
+    """Periodically push log entries to WebSocket subscribers."""
+    while True:
+        await asyncio.sleep(0.5)
+        for handler in logging.getLogger().handlers:
+            if hasattr(handler, 'buffer') and handler.buffer:
+                for record in handler.buffer:
+                    try:
+                        log_entry = {
+                            "timestamp": record.created * 1000,
+                            "level": record.levelname,
+                            "message": record.getMessage(),
+                        }
+                        disconnected = set()
+                        for ws in list(_log_subscribers):
+                            try:
+                                await ws.send_json(log_entry)
+                            except Exception:
+                                disconnected.add(ws)
+                        _log_subscribers -= disconnected
+                    except Exception:
+                        pass
 
 
 app = create_app()
