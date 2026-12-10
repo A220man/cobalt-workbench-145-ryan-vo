@@ -72,7 +72,9 @@ async def _push_logs_loop():
     """Periodically push log entries to WebSocket subscribers."""
     while True:
         await asyncio.sleep(0.5)
-        for handler in logging.getLogger().handlers:
+        # Use the cobalt-workbench logger since handlers are attached there,
+        # not the root logger (setup_logger sets propagate=True on the named logger)
+        for handler in logging.getLogger('cobalt-workbench').handlers:
             if hasattr(handler, 'buffer') and handler.buffer:
                 for record in handler.buffer:
                     try:
