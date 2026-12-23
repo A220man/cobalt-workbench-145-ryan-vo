@@ -108,12 +108,19 @@ class ImportMapResponse(BaseModel):
 
 
 # Routers
+# Import Maps router
+maps_router = APIRouter(prefix="/api/import-maps", tags=["import-maps"])
+
+# Package Dirs router
+dirs_router = APIRouter(prefix="/api/package-dirs", tags=["package-dirs"])
+
+# Transpile Configs router
+transpile_router = APIRouter(prefix="/api/transpile-configs", tags=["transpile-configs"])
+
 router = APIRouter(prefix="/api/import-cache", tags=["import-cache"])
 
 # Transpile Configs router
 router.include_router(transpile_router)
-router.include_router(maps_router)
-router.include_router(dirs_router)
 
 
 @router.get("", response_model=List[ImportCacheEntryResponse])
@@ -187,7 +194,6 @@ def invalidate_all(db: Session = Depends(get_db)):
 
 
 # Import Maps Router
-maps_router = APIRouter(prefix="/api/import-maps", tags=["import-maps"])
 
 
 @maps_router.get("", response_model=List[ImportMapResponse])
@@ -279,7 +285,6 @@ class PackageDirResolveResponse(BaseModel):
 
 
 # Package Dir Router
-dirs_router = APIRouter(prefix="/api/package-dirs", tags=["package-dirs"])
 
 
 @dirs_router.get("", response_model=List[PackageDirResponse])
@@ -378,7 +383,6 @@ class TsTranspileConfigResponse(BaseModel):
 
 
 # TsTranspileConfig Router
-transpile_router = APIRouter(prefix="/api/transpile-configs", tags=["transpile-configs"])
 
 
 @transpile_router.get("", response_model=List[TsTranspileConfigResponse])

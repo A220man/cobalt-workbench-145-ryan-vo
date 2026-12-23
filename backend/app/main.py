@@ -5,6 +5,7 @@ import asyncio
 import logging
 
 from app.core.logger import logger, setup_logger
+from app.api import router, maps_router, dirs_router, transpile_router
 
 # Set up structured logging
 setup_logger(name="cobalt-workbench", level=logging.INFO, output="stderr", format_json=True)
@@ -64,6 +65,11 @@ def create_app() -> FastAPI:
             pass
         finally:
             _log_subscribers.discard(websocket)
+
+    app.include_router(transpile_router)
+    app.include_router(dirs_router)
+    app.include_router(maps_router)
+    app.include_router(router)
 
     return app
 
