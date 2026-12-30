@@ -160,3 +160,16 @@ class RequestIdFilter(logging.Filter):
 root_logger = logging.getLogger()
 if not any(isinstance(f, RequestIdFilter) for f in root_logger.filters):
     root_logger.addFilter(RequestIdFilter())
+
+
+def set_log_level(name: str = "cobalt-workbench", level: int = logging.INFO) -> None:
+    """Set the logging level for a named logger at runtime.
+
+    Args:
+        name: Logger name
+        level: Logging level (e.g., logging.DEBUG, logging.INFO, logging.WARNING, logging.ERROR, logging.CRITICAL)
+    """
+    logger = logging.getLogger(name)
+    logger.setLevel(level)
+    for handler in logger.handlers:
+        handler.setLevel(level)
