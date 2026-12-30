@@ -1,4 +1,6 @@
 from typing import List, Optional, Dict, Any
+from pydantic import Field
+from fastapi import Body
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, field_validator, computed_field, model_validator
@@ -434,3 +436,31 @@ def delete_transpile_config(config_id: int, db: Session = Depends(get_db)):
     success = service.delete_config(config_id)
     if not success:
         raise HTTPException(status_code=404, detail="Transpile config not found")
+
+
+# Log Level Configuration
+class LogLevelConfig(BaseModel):
+    level: str = Field(default="INFO", description="Logging level: DEBUG, INFO, WARNING, ERROR, CRITICAL")
+
+
+@router.post("/log-level", response_model=dict)
+def set_log_level_endpoint(level: LogLevelConfig = Body(...)):
+    """Set the application log level at runtime.
+
+    Accepts a log level string (DEBUG, INFO, WARNING, ERROR, CRITICAL)
+    and configures the cobalt-workbench logger accordingly.
+    Returns the new log level.
+    """
+    import logging
+    level_map = {
+        "DEBUG": logging.DEBUG,
+        "INFO": logging.INFO,
+        "WARNING": logging.WARNING,
+        "ERROR": logging.ERROR,
+        "CRITICAL": logging.CRITICAL,
+    }
+    numeric_level = level_map.get(level.level.upper(), logging.INFO)
+    from app.core.logger import set_log_level
+    set_log_level("cobalt-workbench", numeric_level)
+    return {"level": level.level.upper(), "effective_level": numeric_level}
+
